@@ -10,10 +10,11 @@ class ExampleTest extends TestCase
     /**
      * A basic test example.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_health_endpoint_is_accessible(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/api/health');
 
-        $response->assertStatus(200);
+        $response->assertOk()
+            ->assertJsonStructure(['status', 'timestamp']);
     }
 }

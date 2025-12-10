@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test React Loading</title>
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded');
+            const app = document.getElementById('app');
+            if (app) {
+                console.log('App div found:', app);
+                console.log('App div children:', app.children.length);
+            } else {
+                console.error('App div NOT found');
+            }
+        });
+        
+        window.addEventListener('load', () => {
+            console.log('Window loaded');
+            setTimeout(() => {
+                const app = document.getElementById('app');
+                console.log('After 2s - App div children:', app ? app.children.length : 'NO APP DIV');
+                console.log('After 2s - App div HTML:', app ? app.innerHTML.substring(0, 200) : 'NO APP DIV');
+            }, 2000);
+        });
+        
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+            console.error('Global error:', msg, 'at', url, lineNo, columnNo);
+            return false;
+        };
+    </script>
+</head>
+<body>
+    <h1>Open browser console and then navigate to http://127.0.0.1:8000</h1>
+    <p>Check console for React mounting errors</p>
+</body>
+</html>

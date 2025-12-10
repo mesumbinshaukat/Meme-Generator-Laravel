@@ -1,11 +1,101 @@
-@import 'tailwindcss';
+@import '@mantine/core/styles.css';
+@import '@mantine/notifications/styles.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+body {
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+    color: #ffffff;
+    min-height: 100vh;
+}
+
+.gradient-backdrop {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+}
+
+.glass-panel {
+    background: rgba(12, 12, 29, 0.65) !important;
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.hero-panel {
+    background: linear-gradient(135deg, rgba(123, 91, 255, 0.15) 0%, rgba(77, 208, 225, 0.15) 100%);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero-visual {
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(123, 91, 255, 0.4) 0%, transparent 70%);
+    border-radius: 50%;
+    filter: blur(40px);
+    animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+    }
+}
+
+.stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.template-gradient {
+    height: 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+}
+
+.mutation-card {
+    background: rgba(12, 12, 29, 0.65) !important;
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    transition: transform 0.2s ease;
+}
+
+.mutation-card:hover {
+    transform: translateY(-4px);
+}
+
+.history-pill {
+    background: rgba(12, 12, 29, 0.65) !important;
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.2s ease;
+    min-width: 200px;
+}
+
+.history-pill:hover {
+    background: rgba(123, 91, 255, 0.2) !important;
+    border-color: rgba(123, 91, 255, 0.4);
+    transform: translateY(-2px);
 }

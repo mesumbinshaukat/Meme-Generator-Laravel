@@ -32,7 +32,15 @@ class AiService
 
     public function generateCaption(string $prompt, string $tone = 'funny', string $language = 'en', int $maxLength = 100): string
     {
-        $systemPrompt = "You are a witty meme caption generator. Create short, punchy, and hilarious captions for memes.\nRules:\n- Keep captions under {$maxLength} characters\n- Use internet slang and meme culture references when appropriate\n- Match the requested tone: {$tone}\n- Language: {$language}\n- Format: Return ONLY the caption text, no quotes or explanations";
+        $toneInstruction = match($tone) {
+            'dark' => 'Use dark humor, existential dread, or ironic detachment.',
+            'wholesome' => 'Be genuinely uplifting, cute, or heartwarming.',
+            'sarcastic' => 'Be biting, cynical, and use heavy irony.',
+            'funny' => 'Use modern internet humor, absurdist takes, or relatable pain. Avoid cringey "boomer" jokes.',
+            default => "Match the requested tone: {$tone}"
+        };
+
+        $systemPrompt = "You are a top-tier meme creator known for viral content. Create short, punchy, and culturally relevant captions.\nRules:\n- Keep captions under {$maxLength} characters\n- Use internet slang (e.g., 'bro', 'POV', 'real') naturally\n- {$toneInstruction}\n- Language: {$language}\n- NO hashtags, NO emojis, NO explanations.\n- Format: Return ONLY the raw caption text.";
         $userPrompt = "Create a {$tone} meme caption about: {$prompt}";
 
         $caption = $this->callOpenRouter($systemPrompt, $userPrompt);
@@ -55,15 +63,15 @@ class AiService
     public function generateMutations(string $caption, ?string $feedback = null, string $mutationType = 'variation', int $count = 3): array
     {
         $mutationPrompts = [
-            'variation' => 'Create variations with different wording but same humor',
-            'tone-shift' => 'Change the tone while keeping the core message',
-            'format-change' => 'Reformat (e.g., add emojis, change structure)',
-            'template-swap' => 'Adapt the caption for a different meme template',
+            'variation' => 'Keep the joke but phrase it differently (e.g., higher impact).',
+            'tone-shift' => 'Completely flip the vibe (e.g., funny -> dark, or happy -> cynical).',
+            'format-change' => 'Change the structure (e.g., from Statement to POV, or Dialogue).',
+            'template-swap' => 'Rewrite this to fit a completely different visual context.',
         ];
 
-        $systemPrompt = "You are evolving meme captions. Generate {$count} different mutations.\nOriginal caption: \"{$caption}\"\nMutation type: {$mutationPrompts[$mutationType]}\n" .
-            ($feedback ? "User feedback: {$feedback}\n" : '') .
-            "Return ONLY the {$count} new captions, one per line, no numbering or explanations.";
+        $systemPrompt = "You are a meme evolution engine. Remix the following caption into {$count} distinct, high-quality variants.\nOriginal: \"{$caption}\"\nGoal: {$mutationPrompts[$mutationType]}\n" .
+            ($feedback ? "Specific Feedback: {$feedback}\n" : '') .
+            "Rules:\n- Be creative, don't just swap synonyms.\n- Keep it short and punchy.\n- Return ONLY the {$count} new captions, one per line.";
 
         $content = $this->callOpenRouter($systemPrompt, 'Generate the mutations now.');
 

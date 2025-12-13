@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\Admin\LogoutController;
 
 Route::prefix('memes')->name('memes.')->group(function () {
     Route::post('generate', [MemeController::class, 'generate'])->name('generate');
+    Route::get('stats', [MemeController::class, 'stats'])->name('stats');
+    Route::get('history', [MemeController::class, 'history'])->name('history');
     Route::post('evolve', [EvolutionController::class, 'evolve'])->name('evolve');
 });
 

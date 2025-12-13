@@ -43,16 +43,16 @@ class EvolutionController extends Controller
         }
 
         $validated = $request->validated();
+        \Illuminate\Support\Facades\Log::info('Evolving meme attempt', ['memeId' => $validated['memeId']]);
         $original = Meme::find($validated['memeId']);
 
         if (!$original) {
+            \Illuminate\Support\Facades\Log::warning('Meme not found for evolution', ['memeId' => $validated['memeId']]);
             return response()->json(['error' => 'Meme not found'], 404);
         }
 
-        $template = $this->templates->find($original->template_id);
-        if (!$template) {
-            return response()->json(['error' => 'Template not found'], 404);
-        }
+        // TEXT-ONLY MODE: Skip visual template lookup and image generation entirely for now.
+        // We will strictly generate text variations.
 
         try {
             $mutations = $this->ai->generateMutations(
@@ -66,30 +66,31 @@ class EvolutionController extends Controller
             $evolvedMemes = [];
 
             foreach ($mutations as $mutationCaption) {
-                $texts = $this->mapTextsToZones($template, $mutationCaption);
                 $memeId = (string) Str::uuid();
-                $outputPath = "generated/{$memeId}.jpg";
-                $imageUrl = '/' . $this->memeGenerator->generate($template, $texts, $outputPath);
-
+                
                 $meme = Meme::create([
                     'id' => $memeId,
                     'session_id' => $session->id,
-                    'parent_id' => $original->id,
-                    'template_id' => $template['id'],
-                    'template_name' => $template['name'],
+                    'parent_id' => $original->id, // Track lineage
+                    'template_id' => 'text-only',
+                    'template_name' => 'Text Only', 
                     'caption' => $mutationCaption,
-                    'alt_text' => $this->ai->generateAltText($mutationCaption, $template['name']),
-                    'image_url' => $imageUrl,
+                    'image_url' => null, // No image
                     'language' => $original->language,
                     'tone' => $validated['mutationType'] ?? 'variation',
-                    'metadata' => ['texts' => $texts],
-                    'generation_time_ms' => (int) ((microtime(true) - $startTime) * 1000),
+                    'metadata' => [
+                        'mutation_type' => $validated['mutationType'],
+                        'feedback' => $validated['feedback'] ?? null
+                    ],
+                    'generation_time_ms' => 0, 
                 ]);
 
                 $evolvedMemes[] = [
                     'id' => $meme->id,
-                    'imageUrl' => $meme->image_url,
+                    'imageUrl' => null,
                     'caption' => $meme->caption,
+                    'templateId' => 'text-only',
+                    'templateName' => 'Text Only',
                     'mutationType' => $validated['mutationType'] ?? 'variation',
                 ];
             }
@@ -101,6 +102,7 @@ class EvolutionController extends Controller
 
             $response = response()->json([
                 'success' => true,
+                'textOnly' => true,
                 'mutations' => $evolvedMemes,
                 'generationTime' => (int) ((microtime(true) - $startTime) * 1000),
             ]);
@@ -108,17 +110,17 @@ class EvolutionController extends Controller
             $response->headers->set('X-RateLimit-Remaining', (string) $rate['remaining']);
 
             return $response;
-        } catch (Throwable $throwable) {
+        } catch (Throwable $e) {
             $this->analytics->log('error', [
-                'error' => $throwable->getMessage(),
+                'error' => $e->getMessage(),
                 'endpoint' => '/api/memes/evolve',
             ], $original->id, $original->session_id);
 
-            report($throwable);
+            report($e);
 
             return response()->json([
                 'error' => 'Failed to evolve meme',
-                'message' => app()->hasDebugModeEnabled() ? $throwable->getMessage() : null,
+                'message' => app()->hasDebugModeEnabled() ? $e->getMessage() : null,
             ], 500);
         }
     }

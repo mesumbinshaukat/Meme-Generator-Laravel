@@ -192,7 +192,7 @@ const Result = () => {
                 memeId: currentMeme.id,
                 expiresIn: shareState.expiresIn,
             });
-            const link = `${window.location.origin}/api/share/${data.shareId}`;
+            const link = `${window.location.origin}/share/${data.shareId}`;
             setShareState((prev) => ({
                 ...prev,
                 loading: false,
@@ -253,7 +253,7 @@ const Result = () => {
                             ) : (
                                 <Paper p="lg" radius="lg" withBorder>
                                     <Text size="lg" fw={600} c="black" style={{ whiteSpace: 'pre-wrap' }}>
-                                        {currentMeme.caption}
+                                        {currentMeme.caption.replace(/\\n/g, '\n')}
                                     </Text>
                                     {currentMeme.idea && (
                                         <Text size="sm" c="dimmed" mt="xs" style={{ color: '#495057' }}>
@@ -266,7 +266,7 @@ const Result = () => {
                             <Stack gap={6}>
                                 <Text fw={600} c="white">{currentMeme.templateName}</Text>
                                 <Text size="sm" c="dimmed" style={{ color: 'rgba(255,255,255,0.7)' }}>
-                                    {currentMeme.caption}
+                                    {currentMeme.caption.replace(/\\n/g, '\n')}
                                 </Text>
                             </Stack>
                         </Stack>
@@ -280,6 +280,11 @@ const Result = () => {
                                 value={mutationType}
                                 onChange={setMutationType}
                                 data={mutationOptions}
+                                comboboxProps={{ classNames: { dropdown: 'glass-dropdown' } }}
+                                styles={{ 
+                                    input: { background: 'rgba(0,0,0,0.3)', color: 'white', border: '1px solid rgba(255,255,255,0.2)' }, 
+                                    label: { color: 'white' },
+                                }}
                             />
                             <Textarea
                                 label="Feedback (optional)"
@@ -287,6 +292,7 @@ const Result = () => {
                                 minRows={3}
                                 value={feedback}
                                 onChange={(event) => setFeedback(event.currentTarget.value)}
+                                styles={{ input: { background: 'rgba(0,0,0,0.3)', color: 'white' }, label: { color: 'white' } }}
                             />
                             <Button
                                 variant="gradient"

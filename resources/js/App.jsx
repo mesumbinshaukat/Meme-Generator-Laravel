@@ -4,6 +4,8 @@ import { MantineProvider } from '@mantine/core';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './Home';
 import Result from './Result';
+import SharedMeme from './SharedMeme';
+import ApiDocs from './ApiDocs';
 
 const App = () => {
     return (
@@ -33,6 +35,8 @@ const App = () => {
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/result" element={<Result />} />
+                    <Route path="/share/:shareId" element={<SharedMeme />} />
+                    <Route path="/docs" element={<ApiDocs />} />
                 </Routes>
             </BrowserRouter>
         </MantineProvider>

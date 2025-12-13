@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
     Container,
     Stack,
@@ -204,38 +204,109 @@ const HistoryPill = ({ meme, onSelect }) => (
     </Tooltip>
 );
 
-const Hero = ({ onSurprise }) => (
+const Hero = ({ onSurprise, prompt, setPrompt, language, setLanguage, tone, setTone, generateImage, setGenerateImage, status, handleGenerate, navigate }) => (
     <Paper radius="xl" p="xl" className="hero-panel">
-        <Group justify="space-between" align="flex-start">
-            <Stack gap={8}>
-                <Badge size="lg" radius="lg" leftSection={<Sparkles size={16} />}>
-                    Evo Meme Lab
-                </Badge>
-                <Title order={1} c="white" fw={600} style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)' }}>
-                    Spin up intelligent memes with cinematic polish.
-                </Title>
-                <Text size="lg" c="white" opacity={0.75} maw={620}>
-                    Blend AI captions, pro template layouts, session tracking, evolution trees, and shareable labs—without ever
-                    leaving Laravel.
-                </Text>
-                <Group mt="md">
+        <Stack >
+            <Group justify="space-between" align="flex-start">
+                <Stack gap={8}>
+                    <Group>
+                        <Badge size="lg" radius="lg" leftSection={<Sparkles size={16} />}>
+                            Evo Meme Lab
+                        </Badge>
+                        <Button 
+                            size="sm" 
+                            radius="xl" 
+                            variant="subtle" 
+                            color="gray" 
+                            onClick={() => navigate('/docs')}
+                            style={{ color: 'rgba(255,255,255,0.7)' }}
+                        >
+                            View API Docs
+                        </Button>
+                    </Group>
+                    <Title order={1} c="white" fw={600} style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)' }}>
+                        Spin up intelligent memes with cinematic polish.
+                    </Title>
+                    <Text size="lg" c="white" opacity={0.75} maw={620}>
+                        Blend AI captions, pro template layouts, session tracking, evolution trees, and shareable labs—without ever
+                        leaving Laravel.
+                    </Text>
+                </Stack>
+                <div className="hero-visual" aria-hidden />
+            </Group>
+
+            {/* Prompt Lab moved here */}
+            <Paper radius="xl" p="xl" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                <Stack gap="xl">
+                    <Group justify="space-between" align="center">
+                        <Title order={3} c="white">Prompt Lab</Title>
+                        <Button
+                            variant="subtle"
+                            size="compact-md"
+                            onClick={onSurprise}
+                            leftSection={<Sparkles size={16} />}
+                            color="yellow"
+                        >
+                            Inspire me
+                        </Button>
+                    </Group>
+                    <Textarea
+                        label="Describe the meme you want"
+                        placeholder="Ex: Customer success explaining the difference between 'beta' and 'production'..."
+                        minRows={3}
+                        value={prompt}
+                        onChange={(event) => setPrompt(event.currentTarget.value)}
+                        styles={{ input: { background: 'rgba(0,0,0,0.3)', color: 'white' }, label: { color: 'white' } }}
+                    />
+                    <Group grow align="flex-end">
+                        <Select
+                            label="Language"
+                            data={['en', 'es', 'fr', 'de', 'jp']}
+                            value={language}
+                            onChange={setLanguage}
+                            comboboxProps={{ 
+                                transitionProps: { transition: 'pop', duration: 200 },
+                                classNames: { dropdown: 'glass-dropdown' }
+                            }}
+                            styles={{ 
+                                input: { background: 'rgba(0,0,0,0.3)', color: 'white', border: '1px solid rgba(255,255,255,0.2)' }, 
+                                label: { color: 'white' },
+                            }}
+                        />
+                        <SegmentedControl
+                            value={tone}
+                            onChange={setTone}
+                            data={toneOptions.map(opt => ({ label: opt.label, value: opt.value }))}
+                            color="violet"
+                            styles={{ root: { background: 'rgba(0,0,0,0.3)' }, label: { color: 'white' } }}
+                        />
+                    </Group>
+                    
+                    {/* Image Generation Toggle (Disabled) */}
+                    {/* <Switch
+                        checked={generateImage}
+                        onChange={(event) => setGenerateImage(event.currentTarget.checked)}
+                        label="Render image immediately"
+                        styles={{ label: { color: 'white' } }}
+                    /> */}
+
                     <Button
                         size="lg"
                         radius="xl"
-                        leftSection={<WandSparkles size={18} />}
-                        onClick={onSurprise}
+                        leftSection={
+                            status === 'generating' ? <Loader size="xs" color="white" /> : <Sparkles size={18} />
+                        }
+                        loading={status === 'generating'}
+                        onClick={handleGenerate}
                         variant="gradient"
                         gradient={{ from: '#ff8177', to: '#ffb347' }}
+                        fullWidth
                     >
-                        Surprise me
+                        Generate meme
                     </Button>
-                    <Button size="lg" radius="xl" variant="outline" color="gray">
-                        View API Docs
-                    </Button>
-                </Group>
-            </Stack>
-            <div className="hero-visual" aria-hidden />
-        </Group>
+                </Stack>
+            </Paper>
+        </Stack>
     </Paper>
 );
 
@@ -252,37 +323,66 @@ const Home = () => {
     const [mutations, setMutations] = useState([]);
     const [lastLatency, setLastLatency] = useState(null);
 
+    // Fetch history on mount
+    useEffect(() => {
+        const fetchHistory = async () => {
+            try {
+                const { data } = await axios.get('/api/memes/history');
+                setHistory(data.history);
+            } catch (error) {
+                console.error('Failed to fetch history', error);
+            }
+        };
+        fetchHistory();
+    }, []);
+
     // Dummy currentMeme state for stats only, as actual meme display is on result page
-    const [statsMemeCount, setStatsMemeCount] = useState(0);
+    const [statsMemeCount, setStatsMemeCount] = useState({ authored: 0, mutations: 0, latency: 0 });
+
+    useEffect(() => {
+        const fetchStats = async () => {
+            try {
+                const { data } = await axios.get('/api/memes/stats');
+                setStatsMemeCount({
+                    authored: data.memes_authored,
+                    mutations: data.mutations_count,
+                    latency: data.latency
+                });
+            } catch (error) {
+                console.error('Failed to fetch stats', error);
+            }
+        };
+        fetchStats();
+    }, []);
 
     const stats = useMemo(
         () => [
             {
                 label: 'Memes Authored',
-                value: (history.length + statsMemeCount).toString().padStart(2, '0'),
+                value: statsMemeCount.authored.toString().padStart(2, '0'),
                 icon: Sparkles,
                 accent: '#7b5bff',
             },
             {
                 label: 'Evolution Mutations',
-                value: mutations.length.toString().padStart(2, '0'),
+                value: statsMemeCount.mutations.toString().padStart(2, '0'),
                 icon: RefreshCcw,
                 accent: '#4dd0e1',
             },
             {
                 label: 'Latency (ms)',
-                value: lastLatency ?? '—',
+                value: statsMemeCount.latency || '—',
                 icon: FlaskConical,
                 accent: '#ffb347',
             },
         ],
-        [history.length, statsMemeCount, mutations.length, lastLatency]
+        [statsMemeCount]
     );
 
     const selectedTone = toneOptions.find((option) => option.value === tone);
 
     const normalizeMeme = (payload, extra = {}) => {
-        let ideaContent = payload?.memeIdea ?? payload?.idea ?? null;
+        let ideaContent = payload?.memeIdea ?? payload?.idea ?? extra?.idea ?? null;
 
         // Handle case where idea is a structured object
         if (ideaContent && typeof ideaContent === 'object') {
@@ -343,7 +443,8 @@ const Home = () => {
             );
 
             // Update stats logic
-            setStatsMemeCount(prev => prev + 1);
+            // Update stats logic
+            setStatsMemeCount(prev => ({ ...prev, authored: prev.authored + 1, latency: data.generationTime }));
             pushHistory(meme);
             setLastLatency(data.generationTime ?? null);
 
@@ -389,7 +490,20 @@ const Home = () => {
         <div className="gradient-backdrop">
             <Container size="xl" py="xl">
                 <Stack gap="xl">
-                    <Hero onSurprise={randomizePrompt} />
+                    <Hero 
+                        onSurprise={randomizePrompt}
+                        prompt={prompt}
+                        setPrompt={setPrompt}
+                        language={language}
+                        setLanguage={setLanguage}
+                        tone={tone}
+                        setTone={setTone}
+                        generateImage={generateImage}
+                        setGenerateImage={setGenerateImage}
+                        status={status}
+                        handleGenerate={handleGenerate}
+                        navigate={navigate}
+                    />
 
                     <SimpleGrid cols={{ base: 1, md: 3 }} spacing="lg">
                         {stats.map((stat) => (
@@ -397,83 +511,32 @@ const Home = () => {
                         ))}
                     </SimpleGrid>
 
-                    <Paper radius="xl" p="xl" className="glass-panel">
-                        <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="xl">
-                            <Stack gap="md">
-                                <Group justify="space-between" align="center">
-                                    <Title order={3}>Prompt Lab</Title>
-                                    <Button
-                                        variant="subtle"
-                                        size="compact-md"
-                                        onClick={randomizePrompt}
-                                        leftSection={<Sparkles size={16} />}
-                                    >
-                                        Inspire me
-                                    </Button>
-                                </Group>
-                                <Textarea
-                                    label="Describe the meme you want"
-                                    placeholder="Ex: Customer success explaining the difference between 'beta' and 'production'..."
-                                    minRows={4}
-                                    value={prompt}
-                                    onChange={(event) => setPrompt(event.currentTarget.value)}
-                                />
-                                <Select
-                                    label="Language"
-                                    data={languages}
-                                    value={language}
-                                    onChange={setLanguage}
-                                />
-                                <SegmentedControl
-                                    value={tone}
-                                    onChange={setTone}
-                                    data={toneOptions.map((option) => ({
-                                        label: option.label,
-                                        value: option.value,
-                                    }))}
-                                />
-                                {selectedTone && (
-                                    <Text size="sm" c="dimmed">
-                                        {selectedTone.description}
-                                    </Text>
-                                )}
-                                {/* <Switch
-                                    checked={generateImage}
-                                    onChange={(event) => setGenerateImage(event.currentTarget.checked)}
-                                    label="Render image immediately"
-                                /> */}
-                                <Button
-                                    size="lg"
-                                    radius="xl"
-                                    leftSection={
-                                        status === 'generating' ? <Loader size="xs" color="white" /> : <Sparkles size={18} />
-                                    }
-                                    loading={status === 'generating'}
-                                    onClick={handleGenerate}
-                                >
-                                    Generate meme
-                                </Button>
-                            </Stack>
-                            <Stack gap="md">
-                                <Group justify="space-between">
-                                    <Title order={4}>Template power-ups</Title>
-                                    <Text size="sm" c="dimmed">
-                                        Optional
-                                    </Text>
-                                </Group>
-                                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                                    {templateSpotlight.map((template) => (
-                                        <TemplateCard
-                                            key={template.id}
-                                            template={template}
-                                            active={templateId === template.id}
-                                            onSelect={setTemplateId}
-                                        />
-                                    ))}
-                                </SimpleGrid>
-                            </Stack>
+                    {/* <Paper radius="xl" p="xl" className="glass-panel"> */}
+                        <SimpleGrid cols={{ base: 1, lg: 1 }} spacing="xl"> {/* Removed Prompt Lab grid, keep template grid full width or separate */}
+                            {/* Prompt Lab Removed from here */}
+                            
+                            <Paper radius="xl" p="xl" className="glass-panel">
+                                <Stack gap="md">
+                                    <Group justify="space-between">
+                                        <Title order={4}>Template power-ups</Title>
+                                        <Text size="sm" c="dimmed">
+                                            Optional
+                                        </Text>
+                                    </Group>
+                                    <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                                        {templateSpotlight.map((template) => (
+                                            <TemplateCard
+                                                key={template.id}
+                                                template={template}
+                                                active={templateId === template.id}
+                                                onSelect={setTemplateId}
+                                            />
+                                        ))}
+                                    </SimpleGrid>
+                                </Stack>
+                            </Paper>
                         </SimpleGrid>
-                    </Paper>
+                    {/* </Paper> */}
 
                     <Paper radius="xl" p="xl" className="glass-panel">
                         <Group justify="space-between" mb="md">

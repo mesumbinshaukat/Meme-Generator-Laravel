@@ -33,7 +33,7 @@ body {
 
 .hero-visual {
     width: 180px;
-    height: 180px;
+    height: 20px;
     background: radial-gradient(circle, rgba(123, 91, 255, 0.4) 0%, transparent 70%);
     border-radius: 50%;
     filter: blur(40px);
@@ -98,4 +98,25 @@ body {
     background: rgba(123, 91, 255, 0.2) !important;
     border-color: rgba(123, 91, 255, 0.4);
     transform: translateY(-2px);
+}
+
+/* Custom Glass Select Styles - Standalone for Portal Compatibility */
+.glass-dropdown {
+    background-color: #1A1B1E !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    padding: 4px !important;
+}
+
+.glass-dropdown .mantine-Select-option {
+    color: white !important;
+}
+
+.glass-dropdown .mantine-Select-option[data-hovered] {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: white !important;
+}
+
+.glass-dropdown .mantine-Select-option[data-checked] {
+    background: rgba(123, 91, 255, 0.3) !important;
+    color: white !important;
 }

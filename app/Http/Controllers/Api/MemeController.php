@@ -178,6 +178,45 @@ class MemeController extends Controller
         }
     }
 
+    public function stats(): JsonResponse
+    {
+        $totalMemes = Meme::count();
+        $mutations = Meme::whereNotNull('parent_id')->count();
+        $avgLatency = Meme::avg('generation_time_ms');
+
+        return response()->json([
+            'memes_authored' => $totalMemes,
+            'mutations_count' => $mutations,
+            'latency' => (int) $avgLatency,
+        ]);
+    }
+
+    public function history(Request $request): JsonResponse
+    {
+        $sessionId = $request->cookie('session_id');
+
+        if (!$sessionId) {
+            return response()->json(['history' => []]);
+        }
+
+        $history = Meme::where('session_id', $sessionId)
+            ->latest()
+            ->limit(8)
+            ->get()
+            ->map(function ($meme) {
+                return [
+                    'id' => $meme->id,
+                    'caption' => $meme->caption,
+                    'imageUrl' => $meme->image_url,
+                    'templateId' => $meme->template_id,
+                    'templateName' => $meme->template_name,
+                    'createdAt' => $meme->created_at->toIso8601String(),
+                ];
+            });
+
+        return response()->json(['history' => $history]);
+    }
+
     protected function mapTextsToZones(array $template, string $caption): array
     {
         $zones = Arr::get($template, 'text_zones', []);

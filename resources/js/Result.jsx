@@ -252,7 +252,7 @@ const Result = () => {
                                 </motion.div>
                             ) : (
                                 <Paper p="lg" radius="lg" withBorder>
-                                    <Text size="lg" fw={600} c="black">
+                                    <Text size="lg" fw={600} c="black" style={{ whiteSpace: 'pre-wrap' }}>
                                         {currentMeme.caption}
                                     </Text>
                                     {currentMeme.idea && (

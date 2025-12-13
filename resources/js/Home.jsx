@@ -245,7 +245,7 @@ const Home = () => {
     const [tone, setTone] = useState('funny');
     const [language, setLanguage] = useState('en');
     const [templateId, setTemplateId] = useState(null);
-    const [generateImage, setGenerateImage] = useState(true);
+    const [generateImage, setGenerateImage] = useState(false);
 
     const [status, setStatus] = useState('idle');
     const [history, setHistory] = useState([]);
@@ -437,11 +437,11 @@ const Home = () => {
                                         {selectedTone.description}
                                     </Text>
                                 )}
-                                <Switch
+                                {/* <Switch
                                     checked={generateImage}
                                     onChange={(event) => setGenerateImage(event.currentTarget.checked)}
                                     label="Render image immediately"
-                                />
+                                /> */}
                                 <Button
                                     size="lg"
                                     radius="xl"
